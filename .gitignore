@@ -1,0 +1,26 @@
+# GitHub Actions가 배포할 때 자동으로 만드는 파일
+images/manifest.json
+
+# 운영체제가 만드는 파일
+.DS_Store
+Thumbs.db
+
+# 내 컴퓨터에서만 쓰는 것들 — 바깥 폴더에 두지만, 혹시 이 폴더로 다시 들어와도 올라가지 않게
+테스트.html
+tools/
+*.bat
+*.docx
+개발노트.md
+대화규칙.txt
+_원본/
+이미지 원본/
+
+# 비밀 값 — 절대 올리지 않음 (API 키는 Cloudflare Worker의 Secret에 넣으세요)
+env.txt
+key.txt
+.env
+.env.*
+.dev.vars
+
+# Cloudflare 명령줄 도구가 만드는 임시 폴더
+.wrangler/

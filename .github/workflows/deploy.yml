@@ -1,0 +1,47 @@
+# GitHub Pages 자동 배포
+# 저장소에 파일을 올릴(push) 때마다 실행되어,
+#  1) images 폴더의 이미지 목록(images/manifest.json)을 만들고
+#  2) 사이트를 GitHub Pages에 배포합니다.
+# 저장소 Settings → Pages → Build and deployment → Source를 "GitHub Actions"로 바꿔 두세요.
+name: GitHub Pages 배포
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 파일 가져오기
+        uses: actions/checkout@v5
+
+      - name: 이미지 목록 만들기 (images/manifest.json)
+        run: |
+          mkdir -p images
+          node -e "const fs=require('fs');const files=fs.readdirSync('images').filter(n=>/\.(png|jpe?g|webp|gif|avif)$/i.test(n)).sort();fs.writeFileSync('images/manifest.json',JSON.stringify({generatedAt:new Date().toISOString(),files},null,2));console.log('이미지 '+files.length+'개: '+files.join(', '))"
+
+      - name: Pages 설정
+        uses: actions/configure-pages@v5
+
+      - name: 사이트 묶기
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: 배포
+        id: deployment
+        uses: actions/deploy-pages@v5

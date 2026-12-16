@@ -1,0 +1,441 @@
+/* ─────────────────────────────────────────────
+ *  두근두근 예수님 — 화면 스타일
+ *  대화창·선택지의 검은 배경 불투명도는 js/config.js의 BOX_OPACITY로 바꿉니다.
+ * ───────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+  --box-alpha: 0.65;
+  --box-bg: rgba(0, 0, 0, var(--box-alpha));
+  --box-line: rgba(255, 255, 255, 0.14);
+  --text: #fff;
+  --accent: #e8cf94; /* 포커스·선택 강조용 은은한 금빛 */
+  --radius: 14px;
+  --font-ui: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
+    'Noto Sans CJK KR', sans-serif; /* 대사·이름표·선택지 공통 */
+  --font-title: 'Gowun Batang', 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0c0b10;
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+button { font: inherit; color: inherit; }
+
+#stage {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 배경 ── */
+#bg-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(232, 207, 148, 0.16) 0%, rgba(232, 207, 148, 0) 55%),
+    linear-gradient(180deg, #2a2638 0%, #17151f 60%, #0c0b10 100%);
+}
+.bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.bg.show { opacity: 1; }
+
+/* ── 캐릭터 ── */
+#sprite-layer { position: absolute; inset: 0; pointer-events: none; }
+.sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 92%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sprite.show { opacity: 1; }
+
+/* ── 게임 화면 배치: 가운데(선택지) / 아래(대화창) ── */
+#hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding:
+    max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+#debug {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 5;
+  margin: 0;
+  max-width: min(720px, calc(100% - 20px));
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* ── 선택지: 대화창 위 남은 공간 가운데 ── */
+#choice-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+#hud > #choice-area[hidden] + #dialog-wrap { margin-top: auto; }
+.choice {
+  width: min(560px, 92%);
+  padding: 16px 22px;
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius);
+  background: var(--box-bg);
+  color: var(--text);
+  font-size: clamp(16px, 1.9vw, 18px);
+  line-height: 1.5;
+  word-break: keep-all;
+  cursor: pointer;
+  opacity: 0;
+  animation: rise 0.35s ease forwards;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.choice:hover, .choice:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, calc(var(--box-alpha) + 0.12));
+  transform: translateY(-1px);
+}
+/* 세 번째 선택지: 플레이어가 직접 입력 */
+.choice-custom {
+  position: relative;
+  padding: 0;
+  cursor: text;
+}
+.choice-custom:hover { transform: none; }
+.choice-custom:focus-within {
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, calc(var(--box-alpha) + 0.12));
+}
+.choice-custom input {
+  display: block;
+  width: 100%;
+  padding: 16px 78px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  text-align: center;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.choice-custom input::placeholder { color: rgba(255, 255, 255, 0.55); }
+.choice-custom button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.choice-custom button:hover, .choice-custom button:focus-visible { border-color: var(--accent); outline: none; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── 대화창 ── */
+#dialog-wrap {
+  position: relative;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+}
+#name-tag {
+  display: inline-block;
+  min-width: 96px;
+  margin-left: 18px;
+  padding: 7px 22px 8px;
+  border: 1px solid var(--box-line);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--box-bg);
+  font-family: var(--font-ui); /* 대사와 같은 글꼴 */
+  font-weight: 600;
+  font-size: clamp(16px, 2.1vw, 20px);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+#name-tag.empty { visibility: hidden; }
+
+#dialog {
+  position: relative;
+  min-height: clamp(132px, 24vh, 212px);
+  padding: 20px 26px 14px;
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius);
+  background: var(--box-bg);
+  display: flex;
+  flex-direction: column;
+}
+#dialog-text {
+  flex: 1;
+  margin: 0;
+  max-height: 38vh;
+  overflow-y: auto;
+  font-size: clamp(16px, 2.1vw, 20px);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 26px;
+  margin-top: 8px;
+}
+#next-mark {
+  font-size: 13px;
+  opacity: 0.85;
+  animation: bob 1s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(3px); opacity: 0.45; } }
+
+#loading-dots { display: inline-flex; gap: 6px; padding: 4px 2px; }
+#loading-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: blink 1.2s infinite ease-in-out;
+}
+#loading-dots i:nth-child(2) { animation-delay: 0.15s; }
+#loading-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* ── 타이틀 ── */
+#title-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  padding: 24px;
+  /* 하늘색 테마: 위쪽 햇살 + 구름 몇 조각 + 하늘 그라데이션 */
+  --sky-ink: #1d4a72; /* 제목·버튼 글자 */
+  --sky-accent: #3d9ae0; /* 버튼 테두리 강조 */
+  background:
+    radial-gradient(70% 45% at 50% -5%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(22% 7% at 16% 24%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(16% 5% at 25% 21%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(26% 8% at 84% 34%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(18% 6% at 75% 31%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(30% 9% at 30% 86%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(24% 7% at 78% 92%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #8fd0f7 0%, #b9e2fb 45%, #e2f3fe 100%);
+  color: var(--sky-ink);
+  text-align: center;
+}
+#game-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(34px, 7vw, 64px);
+  letter-spacing: 0.08em;
+  color: var(--sky-ink);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 2px 2px rgba(255, 255, 255, 0.8);
+}
+/* 제목 옆 작은 하트가 '두근두근' 뜀 */
+#game-title::after {
+  content: '♥';
+  display: inline-block;
+  margin-left: 0.25em;
+  font-size: 0.55em;
+  vertical-align: 0.35em;
+  color: #ff7fa3;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.22); }
+  20% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #game-title::after { animation: none; }
+}
+#title-screen .title-buttons button {
+  border: 1px solid rgba(29, 74, 114, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--sky-ink);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(29, 74, 114, 0.12);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#title-screen .title-buttons button:hover,
+#title-screen .title-buttons button:focus-visible {
+  border-color: var(--sky-accent);
+  background: rgba(255, 255, 255, 0.95);
+}
+#title-screen .title-buttons button:focus-visible { box-shadow: 0 0 0 3px rgba(61, 154, 224, 0.35); }
+#title-screen .title-note { color: var(--sky-ink); opacity: 0.8; }
+.title-buttons { display: flex; flex-direction: column; gap: 12px; width: min(320px, 84%); }
+.title-buttons button, .confirm-buttons button {
+  padding: 15px 20px;
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius);
+  background: var(--box-bg);
+  font-size: 17px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.title-buttons button:hover, .title-buttons button:focus-visible,
+.confirm-buttons button:hover, .confirm-buttons button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, calc(var(--box-alpha) + 0.12));
+}
+.title-note { margin: 0; font-size: 13px; opacity: 0.55; }
+
+/* ── 엔딩 (마지막 장면 위에 천천히 겹쳐짐) ── */
+#ending-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background:
+    radial-gradient(80% 55% at 50% 45%, rgba(232, 207, 148, 0.12) 0%, rgba(232, 207, 148, 0) 70%),
+    rgba(8, 7, 12, 0.78);
+  text-align: center;
+  animation: fade-in 1.6s ease both;
+}
+#ending-label {
+  margin: 0;
+  font-size: clamp(14px, 1.8vw, 17px);
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  opacity: 0.9;
+}
+#ending-title {
+  margin: 0 0 26px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(30px, 6vw, 54px);
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  word-break: keep-all;
+  text-shadow: 0 2px 28px rgba(232, 207, 148, 0.3);
+}
+#ending-btn {
+  width: min(240px, 70%);
+  padding: 13px 20px;
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius);
+  background: var(--box-bg);
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fade-in 0.8s ease 1.4s forwards;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+#ending-btn:hover, #ending-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, calc(var(--box-alpha) + 0.12));
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── 확인 창 ── */
+#confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.confirm-box {
+  width: min(420px, 100%);
+  padding: 24px;
+  border: 1px solid var(--box-line);
+  border-radius: var(--radius);
+  background: rgb(16, 15, 22);
+}
+#confirm-text { margin: 0 0 20px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; }
+.confirm-buttons { display: flex; gap: 10px; }
+.confirm-buttons button { flex: 1; padding: 12px; font-size: 15px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── 세로 화면(휴대폰) ── */
+@media (orientation: portrait) {
+  .sprite { height: 76%; }
+  #dialog { min-height: clamp(140px, 26vh, 220px); padding: 18px 18px 12px; }
+  #name-tag { margin-left: 12px; }
+}
+@media (max-width: 480px) {
+  #hud { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .choice { padding: 14px 16px; }
+  .choice-custom { padding: 0; }
+  .choice-custom input { padding: 14px 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg, .sprite, .choice, #ending-screen, #ending-btn { transition: none; animation: none; opacity: 1; }
+  .bg:not(.show), .sprite:not(.show) { opacity: 0; }
+}

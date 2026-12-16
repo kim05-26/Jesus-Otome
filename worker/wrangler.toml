@@ -1,0 +1,14 @@
+# 명령줄로 배포할 때 쓰는 설정입니다. (worker 폴더에서 실행)
+#   npx wrangler deploy                          ← 코드·아래 [vars] 올리기
+#   npx wrangler secret put OPENROUTER_API_KEY   ← 키는 여기 적지 말고 이 명령으로만 (Cloudflare 비밀 값)
+#   npx wrangler secret put MEMORY_SECRET        ← 기억 암호용 아무 긴 글자
+# 주의: 배포하면 대시보드에서 바꾼 일반 값(Variables)은 아래 [vars]로 다시 덮어써집니다. 바꿀 땐 이 파일을 고치세요.
+name = "jesus-vn"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# 게임 주소 (GitHub Pages). 시나리오 파일(story/)을 여기서 읽고, 이 주소에서 온 요청만 받습니다.
+SITE_URL = "https://kim05-26.github.io/Jesus-Otome/"
+# OpenRouter 모델 이름
+MODEL = "anthropic/claude-opus-5.5"

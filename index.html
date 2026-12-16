@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0c0b10">
+  <title>두근두근 예수님</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317151f'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23e8cf94' stroke-width='3' opacity='.55'/%3E%3Cpath d='M29 14h6v12h10v6H35v18h-6V32H19v-6h10z' fill='%23e8cf94'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <!-- 배경 (두 장을 겹쳐 부드럽게 전환) -->
+    <div id="bg-layer" aria-hidden="true">
+      <div class="bg" id="bg-0"></div>
+      <div class="bg" id="bg-1"></div>
+    </div>
+
+    <!-- 캐릭터 -->
+    <div id="sprite-layer" aria-hidden="true">
+      <img class="sprite" id="sprite-0" alt="" draggable="false">
+      <img class="sprite" id="sprite-1" alt="" draggable="false">
+    </div>
+
+    <!-- 게임 화면 -->
+    <div id="hud" hidden>
+      <pre id="debug" hidden></pre>
+
+      <!-- 선택지: 1·2번은 Claude가 만들고, 3번은 직접 입력 -->
+      <div id="choice-area" hidden></div>
+
+      <div id="dialog-wrap">
+        <div id="name-tag" class="empty"></div>
+        <div id="dialog">
+          <p id="dialog-text"></p>
+          <div id="dialog-footer">
+            <span id="loading-dots" hidden aria-label="답을 기다리는 중"><i></i><i></i><i></i></span>
+            <span id="next-mark" hidden aria-hidden="true">▼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 타이틀 -->
+    <section id="title-screen">
+      <h1 id="game-title">두근두근 예수님</h1>
+      <div class="title-buttons">
+        <button id="continue-btn" type="button" hidden>이어하기</button>
+        <button id="new-btn" type="button">새로 시작</button>
+      </div>
+      <p class="title-note" id="title-note">크레딧을 다 쓰면 게임이 제대로 작동하지 않을 수 있습니다.</p>
+    </section>
+
+    <!-- 엔딩 (엔딩의 마지막 대사가 끝나면) -->
+    <section id="ending-screen" hidden>
+      <p id="ending-label"></p>
+      <h2 id="ending-title"></h2>
+      <button id="ending-btn" type="button">처음으로</button>
+    </section>
+
+    <!-- 확인 창 -->
+    <div id="confirm" hidden>
+      <div class="confirm-box" role="dialog" aria-modal="true">
+        <p id="confirm-text"></p>
+        <div class="confirm-buttons">
+          <button id="confirm-cancel" type="button">취소</button>
+          <button id="confirm-ok" type="button">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sr-live" class="sr-only" aria-live="polite"></div>
+  </main>
+</body>
+</html>
