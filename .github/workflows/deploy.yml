@@ -20,11 +20,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # 1) 사이트 묶기 — 묶음(github-pages)을 올린 뒤 2)에서 배포합니다.
+  #    한 작업 안에서 바로 배포하면 가끔 "No artifacts named github-pages" 오류가 나서 둘로 나눴어요.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: 파일 가져오기
         uses: actions/checkout@v5
@@ -42,6 +41,14 @@ jobs:
         with:
           path: .
 
+  # 2) 배포
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: 배포
         id: deployment
         uses: actions/deploy-pages@v5
